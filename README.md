@@ -35,8 +35,9 @@ In **Settings → Appearance**, choose the app theme for each mode. Select the m
 | Popover | `#0d0d1e` | `#fafafa` |
 | Muted background | `#1c1c20` | `#e8e8e8` |
 | Muted text | `#a1a1ab` | `#62626b` |
-| Primary button, focus ring, and cursor | `#8585ff` | `#0000f2` |
-| Primary button text | `#0e0e10` | `#f2f2f2` |
+| Primary button and Send button | `#0000f2` | `#0000f2` |
+| Primary button text and Send icon | `#f2f2f2` | `#f2f2f2` |
+| Text links, focus rings, and terminal cursor | `#8585ff` | `#0000f2` |
 | Secondary button | `#202024` | `#e5e5e5` |
 | Secondary button text | `#f2f2f2` | `#303037` |
 | Accent fill | `#242429` | `#e8e8e8` |
@@ -45,7 +46,11 @@ In **Settings → Appearance**, choose the app theme for each mode. Select the m
 | Additions | `#70daaf` | `#00614e` |
 | Deletions and ANSI red | `#f0949e` | `#b3293d` |
 
-The [original Portal palette](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/themes/portal.ts) defines the app colors. This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. The preview uses sample data. Orca's chat and sidebar settings can change the displayed colors.
+The [Portal palette](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/themes/portal.ts) supplies the base colors. The [desktop color definitions](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/app/redesign/tokens/raw.css) and [UI roles](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/app/redesign/tokens/color.css) pair cobalt fills with white labels in both modes. Dark uses a lighter blue for links, inline code, and focus rings.
+
+In Orca 1.4.326, [primary buttons](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/button.tsx) use 90% opacity on hover. Some link buttons share the primary fill color and can be hard to read on dark backgrounds. Notice buttons can use the link color as their fill. [Switches](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/switch.tsx) use the foreground color when on. The theme cannot set these colors independently.
+
+This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. The preview uses sample data. Orca's chat and sidebar settings can change the displayed colors.
 
 ## Verify a checkout
 
