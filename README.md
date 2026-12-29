@@ -1,17 +1,19 @@
-# Hermes Portal Theme for Orca
+# Hermes Themes for Orca
 
-An unofficial community port inspired by the Hermes Portal desktop theme in [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
+[Hermes Themes for Orca](https://github.com/4armsxlr8/orca-hermes-themes) v1.0.0 includes **Hermes Portal Dark** and **Hermes Portal Light** for the app and terminal. More Hermes Desktop themes are planned for future releases.
 
-![Winged orca icon above Dark and Light workspace mockups with TypeScript and both 16-color terminal palettes](assets/cover.png)
+These are unofficial community ports of themes from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
+
+![Hermes Themes cover with a winged orca icon and Hermes Portal Dark and Light workspace mockups showing TypeScript and both 16-color terminal palettes](assets/cover.png)
 
 ## Install
 
 Use Orca 1.4.246 or later. The plugin contains theme data only. It runs no code and requests no permissions.
 
-Install the theme with the Orca CLI.
+Install the plugin with the Orca CLI.
 
 ```sh
-orca plugin install 4armsxlr8/orca-hermes-portal-theme
+orca plugin install 4armsxlr8/orca-hermes-themes
 ```
 
 To preview a local checkout, run `orca plugin dev load . --json` in the project directory.

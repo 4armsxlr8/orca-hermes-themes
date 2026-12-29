@@ -40,7 +40,9 @@ test('Orca data manifest has two app and two terminal themes without grants', ()
   const m = manifest()
   assert.equal(m.manifestVersion, 2)
   assert.equal(m.execution, 'data')
-  assert.equal(m.id, 'hermes-portal-theme')
+  assert.equal(m.id, 'hermes-themes')
+  assert.equal(m.name, 'Hermes Themes for Orca')
+  assert.equal(m.description, 'Unofficial community ports of Hermes Desktop themes for Orca — starting with Hermes Portal Dark and Light app and terminal palettes. Not affiliated with or endorsed by Nous Research.')
   assert.doesNotMatch(m.id, /^orca-/)
   for (const key of ['publisher', 'main', 'pluginApi']) assert.ok(!(key in m), key)
   assert.deepEqual(m.capabilities ?? [], [])
@@ -48,21 +50,26 @@ test('Orca data manifest has two app and two terminal themes without grants', ()
   assert.equal(m.version, '1.0.0')
   assert.equal(m.license, 'MIT')
   assert.deepEqual(m.author, { name: 'Gen', url: 'https://github.com/4armsxlr8' })
-  assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-portal-theme')
+  assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-themes')
   assert.equal(m.homepage, m.repository)
   const readme = read('README.md').toString()
-  assert.ok(readme.includes('orca plugin install 4armsxlr8/orca-hermes-portal-theme'))
+  assert.ok(readme.startsWith('# ' + m.name + '\n'))
+  assert.ok(readme.includes(m.repository))
+  assert.ok(readme.includes('orca plugin install 4armsxlr8/orca-hermes-themes'))
   assert.ok(readme.includes(`](${m.cover.path})`))
   assert.deepEqual(Object.keys(m.contributes).sort(), ['terminalThemes', 'themes'])
   for (const group of Object.values(m.contributes)) {
     assert.deepEqual(group.map(t => t.title).sort(), names)
-    assert.equal(new Set(group.map(t => t.id)).size, 2)
+    for (const [i, mode] of variants.entries()) {
+      assert.equal(group.find(t => t.title === names[i]).id, 'hermes-portal-' + mode)
+    }
   }
 })
 
 test('The package credits the port and upstream without leaking a local identity', () => {
   const notice = /unofficial community port.*not affiliated with or endorsed by Nous Research/is
-  for (const text of [manifest().description, read('README.md').toString(), read('LICENSE').toString()]) {
+  assert.match(manifest().description, notice)
+  for (const text of [read('README.md').toString(), read('LICENSE').toString()]) {
     assert.match(text, /NousResearch\/hermes-agent/)
     assert.match(text, notice)
   }
@@ -89,7 +96,8 @@ test('The package credits the port and upstream without leaking a local identity
 test('Catalog uses the approved winged orca icon and meets Orca PNG limits', () => {
   const { icon, cover } = manifest()
   assert.equal(icon, 'assets/icon.png')
-  assert.ok(cover.alt.trim())
+  assert.equal(cover.path, 'assets/cover.png')
+  assert.match(cover.alt, /Hermes Themes/)
   for (const path of [icon, cover.path]) {
     const png = read(path)
     assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
