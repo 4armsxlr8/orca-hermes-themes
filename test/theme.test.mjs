@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
@@ -49,6 +50,9 @@ test('Orca data manifest has two app and two terminal themes without grants', ()
   assert.deepEqual(m.author, { name: 'Gen', url: 'https://github.com/4armsxlr8' })
   assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-portal-theme')
   assert.equal(m.homepage, m.repository)
+  const readme = read('README.md').toString()
+  assert.ok(readme.includes('orca plugin install 4armsxlr8/orca-hermes-portal-theme'))
+  assert.ok(readme.includes(`](${m.cover.path})`))
   assert.deepEqual(Object.keys(m.contributes).sort(), ['terminalThemes', 'themes'])
   for (const group of Object.values(m.contributes)) {
     assert.deepEqual(group.map(t => t.title).sort(), names)
@@ -82,16 +86,22 @@ test('The package credits the port and upstream without leaking a local identity
   scan('')
 })
 
-test('Catalog PNGs have valid dimensions and fit the Orca byte limits', () => {
+test('Catalog uses the approved winged orca icon and meets Orca PNG limits', () => {
   const { icon, cover } = manifest()
+  assert.equal(icon, 'assets/icon.png')
   assert.ok(cover.alt.trim())
   for (const path of [icon, cover.path]) {
     const png = read(path)
     assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
     assert.equal(png.toString('ascii', 12, 16), 'IHDR')
     const w = png.readUInt32BE(16), h = png.readUInt32BE(20)
-    if (path === icon) assert.ok(w === h && w >= 256 && png.length <= 256 * 1024)
-    else {
+    if (path === icon) {
+      assert.equal(w, h)
+      assert.ok(w >= 128)
+      assert.ok(png.length <= 256 * 1024)
+      const approvedIcon = '9f4e613013b0796c86c85a573a5dfe8129273d71523a082586d4e4be6bb76068'
+      assert.equal(createHash('sha256').update(png).digest('hex'), approvedIcon)
+    } else {
       assert.deepEqual([w, h], [1600, 1000])
       assert.ok(png.length <= 1024 * 1024)
     }

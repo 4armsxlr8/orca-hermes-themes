@@ -13,7 +13,7 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "Orca workspace mockups in Hermes Portal Dark and Light with TypeScript and both terminal palettes."
+    "alt": "Winged orca icon above Hermes Portal Dark and Light workspace mockups with TypeScript and both terminal palettes."
   },
   "contributes": {
     "themes": [

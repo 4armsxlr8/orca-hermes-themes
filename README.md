@@ -2,13 +2,13 @@
 
 An unofficial community port inspired by the Hermes Portal desktop theme in [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
 
-![Dark and light workspace mockups with TypeScript and both 16-color terminal palettes](assets/cover.png)
+![Winged orca icon above Dark and Light workspace mockups with TypeScript and both 16-color terminal palettes](assets/cover.png)
 
 ## Install
 
 Use Orca 1.4.246 or later. The plugin contains theme data only. It runs no code and requests no permissions.
 
-Once the GitHub repository is public, install it with the Orca CLI.
+Install the theme with the Orca CLI.
 
 ```sh
 orca plugin install 4armsxlr8/orca-hermes-portal-theme
