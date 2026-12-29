@@ -12,7 +12,7 @@ const names = ['Hermes Portal Dark', 'Hermes Portal Light']
 const fields = `background foreground card popover muted muted-foreground
   secondary secondary-foreground accent border input ring sidebar sidebar-border diff-removed chat-user-message`.split(/\s+/)
 const portal = {
-  dark: '07071a f2f2f2 131325 0d0d1e 1c1c20 a1a1ab 202024 f2f2f2 242429 29292f 383840 8585ff 0a0a1a 171727 f0949e 131325',
+  dark: '101220 f2f2f2 17162a 202033 1f202c a1a1ab 1f202c f2f2f2 1f202c 2b2c3e 414258 8585ff 0c0e1b 292a3d f0949e 17162a',
   light: 'f2f2f2 171719 fafafa fafafa e8e8e8 62626b e5e5e5 303037 e8e8e8 d8d8d8 c5c5c5 0000f2 eeeeee d8d8d8 b3293d e5e5e5'
 }
 
@@ -137,6 +137,23 @@ for (const [i, mode] of variants.entries()) {
     assert.equal(tokens['--worktree-sidebar'], expected.sidebar)
     assert.equal(tokens['--git-decoration-deleted'], expected['diff-removed'])
   })
+
+  if (mode === 'dark') {
+    test('dark surfaces step up from sidebar to stage, card and floating menu', () => {
+      const { tokens } = theme('themes')
+      const surfaces = ['--sidebar', '--background', '--card', '--popover']
+      for (const [i, name] of surfaces.slice(1).entries()) {
+        assert.ok(luminance(tokens[name]) > luminance(tokens[surfaces[i]]), name)
+      }
+      for (const name of ['--tab-bar', '--tab-inactive']) assert.equal(tokens[name], expected.sidebar)
+      for (const name of ['--tab-active', '--sidebar-accent', '--worktree-sidebar-accent']) {
+        assert.equal(tokens[name], expected.accent, name)
+      }
+      assert.equal(tokens['--editor-surface'], expected.background)
+      assert.equal(tokens['--chat-code-block'], expected.card)
+      assert.equal(tokens['--worktree-sidebar-active'], '#161543')
+    })
+  }
 
   test(mode + ' uses cobalt buttons with white labels and readable brand ink', () => {
     const { tokens } = theme('themes')
