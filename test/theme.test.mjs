@@ -47,16 +47,15 @@ test('Orca data manifest has two app and two terminal themes without grants', ()
   for (const key of ['publisher', 'main', 'pluginApi']) assert.ok(!(key in m), key)
   assert.deepEqual(m.capabilities ?? [], [])
   assert.deepEqual(m.engines, { orca: '>=1.4.246' })
-  assert.equal(m.version, '1.0.0')
+  assert.equal(m.version, '1.0.1')
   assert.equal(m.license, 'MIT')
   assert.deepEqual(m.author, { name: 'Gen', url: 'https://github.com/4armsxlr8' })
   assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-themes')
   assert.equal(m.homepage, m.repository)
   const readme = read('README.md').toString()
   assert.ok(readme.startsWith('# ' + m.name + '\n'))
-  assert.ok(readme.includes(m.repository))
+  assert.ok(readme.includes(`[${m.name}](${m.repository}) v${m.version} `))
   assert.ok(readme.includes('orca plugin install 4armsxlr8/orca-hermes-themes'))
-  assert.ok(readme.includes(`](${m.cover.path})`))
   assert.deepEqual(Object.keys(m.contributes).sort(), ['terminalThemes', 'themes'])
   for (const group of Object.values(m.contributes)) {
     assert.deepEqual(group.map(t => t.title).sort(), names)
@@ -93,27 +92,36 @@ test('The package credits the port and upstream without leaking a local identity
   scan('')
 })
 
-test('Catalog uses the approved winged orca icon and meets Orca PNG limits', () => {
-  const { icon, cover } = manifest()
+test('Catalog uses the approved winged orca PNG icon', () => {
+  const { icon } = manifest()
   assert.equal(icon, 'assets/icon.png')
-  assert.equal(cover.path, 'assets/cover.png')
+  const png = read(icon)
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR')
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20)
+  assert.equal(w, h)
+  assert.ok(w >= 128)
+  assert.ok(png.length <= 256 * 1024)
+  const approvedIcon = '9f4e613013b0796c86c85a573a5dfe8129273d71523a082586d4e4be6bb76068'
+  assert.equal(createHash('sha256').update(png).digest('hex'), approvedIcon)
+})
+
+test('Catalog and README show the approved 1600×1000 Cobalt Wing cover', () => {
+  const { cover } = manifest()
+  assert.equal(cover.path, 'assets/cover.webp')
   assert.match(cover.alt, /Hermes Themes/)
-  for (const path of [icon, cover.path]) {
-    const png = read(path)
-    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
-    assert.equal(png.toString('ascii', 12, 16), 'IHDR')
-    const w = png.readUInt32BE(16), h = png.readUInt32BE(20)
-    if (path === icon) {
-      assert.equal(w, h)
-      assert.ok(w >= 128)
-      assert.ok(png.length <= 256 * 1024)
-      const approvedIcon = '9f4e613013b0796c86c85a573a5dfe8129273d71523a082586d4e4be6bb76068'
-      assert.equal(createHash('sha256').update(png).digest('hex'), approvedIcon)
-    } else {
-      assert.deepEqual([w, h], [1600, 1000])
-      assert.ok(png.length <= 1024 * 1024)
-    }
-  }
+  assert.match(cover.alt, /cobalt-blue wings/i)
+  assert.ok(read('README.md').toString().includes(`![${cover.alt}](${cover.path})`))
+  const webp = read(cover.path)
+  assert.ok(webp.length <= 1024 * 1024)
+  assert.equal(webp.toString('ascii', 0, 4), 'RIFF')
+  assert.equal(webp.toString('ascii', 8, 16), 'WEBPVP8L')
+  assert.equal(webp[20], 0x2f)
+  const dimensions = webp.readUInt32LE(21)
+  assert.equal((dimensions & 0x3fff) + 1, 1600)
+  assert.equal(((dimensions >>> 14) & 0x3fff) + 1, 1000)
+  const approvedCover = '1a3b55f315f9c87370d490aad596205dae68175c2329c064f8789244cf20f141'
+  assert.equal(createHash('sha256').update(webp).digest('hex'), approvedCover)
 })
 
 function rgb(hex) {

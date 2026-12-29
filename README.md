@@ -1,10 +1,10 @@
 # Hermes Themes for Orca
 
-[Hermes Themes for Orca](https://github.com/4armsxlr8/orca-hermes-themes) v1.0.0 includes **Hermes Portal Dark** and **Hermes Portal Light** for the app and terminal. More Hermes Desktop themes are planned for future releases.
+[Hermes Themes for Orca](https://github.com/4armsxlr8/orca-hermes-themes) v1.0.1 includes **Hermes Portal Dark** and **Hermes Portal Light** for the app and terminal. More Hermes Desktop themes are planned for future releases.
 
 These are unofficial community ports of themes from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
 
-![Hermes Themes cover with a winged orca icon and Hermes Portal Dark and Light workspace mockups showing TypeScript and both 16-color terminal palettes](assets/cover.png)
+![Hermes Themes for Orca. A black-and-white orca with luminous cobalt-blue wings glides across a midnight-blue background.](assets/cover.webp)
 
 ## Install
 
@@ -50,11 +50,11 @@ In **Settings → Appearance**, choose the app theme for each mode. Select the m
 
 The [Portal palette](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/themes/portal.ts) supplies the base colors. The [desktop color definitions](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/app/redesign/tokens/raw.css) and [UI roles](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/app/redesign/tokens/color.css) pair cobalt fills with white labels in both modes. Dark uses a lighter blue for links, inline code, and focus rings.
 
-Dark approximates the Wing artwork and translucent panels with solid colors. The sidebar is darker than the editor and terminal. Cards and menus are lighter. Orca [blends the chat composer](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/native-chat/appearance/native-chat-appearance.css) with its surroundings. The preview uses the card color for this field.
+Dark approximates the Wing artwork and translucent panels with solid colors. The sidebar is darker than the editor and terminal. Cards and menus are lighter. Orca [blends the chat composer](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/native-chat/appearance/native-chat-appearance.css) with its surroundings.
 
 In Orca 1.4.326, [primary buttons](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/button.tsx) use 90% opacity on hover. Some link buttons share the primary fill color and can be hard to read on dark backgrounds. Notice buttons can use the link color as their fill. [Switches](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/switch.tsx) use the foreground color when on. The theme cannot set these colors independently.
 
-This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. The preview uses sample data. Orca's chat and sidebar settings can change the displayed colors.
+This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. Orca's chat and sidebar settings can change the displayed colors.
 
 ## Verify a checkout
 

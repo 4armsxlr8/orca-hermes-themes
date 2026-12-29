@@ -3,7 +3,7 @@
   "execution": "data",
   "id": "hermes-themes",
   "name": "Hermes Themes for Orca",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": { "orca": ">=1.4.246" },
   "description": "Unofficial community ports of Hermes Desktop themes for Orca — starting with Hermes Portal Dark and Light app and terminal palettes. Not affiliated with or endorsed by Nous Research.",
   "license": "MIT",
@@ -12,8 +12,8 @@
   "homepage": "https://github.com/4armsxlr8/orca-hermes-themes",
   "icon": "assets/icon.png",
   "cover": {
-    "path": "assets/cover.png",
-    "alt": "Hermes Themes cover with a winged orca icon and Hermes Portal Dark and Light workspace mockups showing TypeScript and both terminal palettes."
+    "path": "assets/cover.webp",
+    "alt": "Hermes Themes for Orca. A black-and-white orca with luminous cobalt-blue wings glides across a midnight-blue background."
   },
   "contributes": {
     "themes": [
