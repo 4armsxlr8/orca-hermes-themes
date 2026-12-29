@@ -9,11 +9,11 @@ const json = path => JSON.parse(read(path))
 const manifest = () => json('orca-plugin.json')
 const variants = ['dark', 'light']
 const names = ['Hermes Portal Dark', 'Hermes Portal Light']
-const fields = `background foreground card popover muted muted-foreground primary primary-foreground
+const fields = `background foreground card popover muted muted-foreground
   secondary secondary-foreground accent border input ring sidebar sidebar-border diff-removed chat-user-message`.split(/\s+/)
 const portal = {
-  dark: '07071a f2f2f2 131325 0d0d1e 1c1c20 a1a1ab 8585ff 0e0e10 202024 f2f2f2 242429 29292f 383840 8585ff 0a0a1a 171727 f0949e 131325',
-  light: 'f2f2f2 171719 fafafa fafafa e8e8e8 62626b 0000f2 f2f2f2 e5e5e5 303037 e8e8e8 d8d8d8 c5c5c5 0000f2 eeeeee d8d8d8 b3293d e5e5e5'
+  dark: '07071a f2f2f2 131325 0d0d1e 1c1c20 a1a1ab 202024 f2f2f2 242429 29292f 383840 8585ff 0a0a1a 171727 f0949e 131325',
+  light: 'f2f2f2 171719 fafafa fafafa e8e8e8 62626b e5e5e5 303037 e8e8e8 d8d8d8 c5c5c5 0000f2 eeeeee d8d8d8 b3293d e5e5e5'
 }
 
 const publicTokens = `
@@ -138,6 +138,24 @@ for (const [i, mode] of variants.entries()) {
     assert.equal(tokens['--git-decoration-deleted'], expected['diff-removed'])
   })
 
+  test(mode + ' uses cobalt buttons with white labels and readable brand ink', () => {
+    const { tokens } = theme('themes')
+    const fills = ['--primary', '--sidebar-primary']
+    const ink = ['--text-link', '--ring', '--sidebar-ring', '--worktree-sidebar-ring', '--chat-inline-code-foreground']
+    if (mode === 'dark') {
+      fills.push('--host-badge')
+      ink.push('--worktree-sidebar-active-border')
+    }
+    for (const name of fills) {
+      assert.equal(tokens[name], '#0000f2', name)
+      assert.equal(tokens[name + '-foreground'], '#f2f2f2', name + '-foreground')
+      readable(tokens[name + '-foreground'], tokens[name])
+    }
+    for (const name of ink) assert.equal(tokens[name], expected.ring, name)
+    readable(tokens['--text-link'], tokens['--sidebar'])
+    readable(tokens['--worktree-sidebar-ring'], tokens['--worktree-sidebar-active'], tokens['--worktree-sidebar'], 3)
+  })
+
   test(mode + ' text, selections, status, diffs and syntax meet AA contrast', () => {
     const { tokens, tokenColors } = theme('themes')
     const c = name => tokens['--' + name]
@@ -181,7 +199,7 @@ for (const [i, mode] of variants.entries()) {
     const { terminal: t } = theme('terminalThemes')
     assert.equal(t.background, expected.background)
     assert.equal(t.foreground, expected.foreground)
-    assert.equal(t.cursor, expected.primary)
+    assert.equal(t.cursor, expected.ring)
     assert.equal(t.red, expected['diff-removed'])
     const normal = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
     const ansi = normal.flatMap(k => [t[k], t['bright' + k[0].toUpperCase() + k.slice(1)]])
