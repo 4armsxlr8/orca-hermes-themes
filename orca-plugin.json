@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 2,
+  "execution": "data",
+  "id": "hermes-portal-theme",
+  "name": "Hermes Portal Theme for Orca",
+  "version": "1.0.0",
+  "engines": { "orca": ">=1.4.246" },
+  "description": "Unofficial community port inspired by the Hermes Portal theme in NousResearch/hermes-agent, with dark and light app and terminal palettes. Not affiliated with or endorsed by Nous Research.",
+  "license": "MIT",
+  "author": { "name": "Gen", "url": "https://github.com/4armsxlr8" },
+  "repository": "https://github.com/4armsxlr8/orca-hermes-portal-theme",
+  "homepage": "https://github.com/4armsxlr8/orca-hermes-portal-theme",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Orca workspace mockups in Hermes Portal Dark and Light with TypeScript and both terminal palettes."
+  },
+  "contributes": {
+    "themes": [
+      { "id": "hermes-portal-dark", "title": "Hermes Portal Dark", "path": "themes/dark.json" },
+      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "themes/light.json" }
+    ],
+    "terminalThemes": [
+      { "id": "hermes-portal-dark", "title": "Hermes Portal Dark", "path": "terminal/dark.json" },
+      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "terminal/light.json" }
+    ]
+  }
+}

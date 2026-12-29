@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { basename } from 'node:path'
+import test from 'node:test'
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url))
+const json = path => JSON.parse(read(path))
+const manifest = () => json('orca-plugin.json')
+const variants = ['dark', 'light']
+const names = ['Hermes Portal Dark', 'Hermes Portal Light']
+const fields = `background foreground card popover muted muted-foreground primary primary-foreground
+  secondary secondary-foreground accent border input ring sidebar sidebar-border diff-removed chat-user-message`.split(/\s+/)
+const portal = {
+  dark: '07071a f2f2f2 131325 0d0d1e 1c1c20 a1a1ab 8585ff 0e0e10 202024 f2f2f2 242429 29292f 383840 8585ff 0a0a1a 171727 f0949e 131325',
+  light: 'f2f2f2 171719 fafafa fafafa e8e8e8 62626b 0000f2 f2f2f2 e5e5e5 303037 e8e8e8 d8d8d8 c5c5c5 0000f2 eeeeee d8d8d8 b3293d e5e5e5'
+}
+
+const publicTokens = `
+  background editor-surface foreground card card-foreground popover popover-foreground primary
+  primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground
+  border floating-border menu-separator input ring chart-1 chart-2 chart-3 chart-4 chart-5 sidebar
+  sidebar-foreground sidebar-primary sidebar-primary-foreground sidebar-accent
+  sidebar-accent-foreground sidebar-border sidebar-ring worktree-sidebar
+  worktree-sidebar-foreground worktree-sidebar-accent worktree-sidebar-accent-foreground
+  worktree-sidebar-border worktree-sidebar-section-divider worktree-sidebar-ring
+  worktree-sidebar-active worktree-sidebar-active-border host-badge host-badge-foreground tab-bar
+  tab-active tab-active-foreground tab-inactive tab-inactive-foreground split-divider
+  split-divider-hover chat-user-message chat-bold-foreground chat-muted-foreground chat-inline-code
+  chat-inline-code-foreground chat-inline-code-border chat-code-block chat-selection
+  chat-selection-foreground text-link theme-accent-foreground editor-selection diff-added
+  diff-added-background diff-added-emphasis diff-added-gutter diff-removed diff-removed-background
+  diff-removed-emphasis diff-removed-gutter git-decoration-added git-decoration-modified
+  git-decoration-deleted git-decoration-renamed git-decoration-untracked git-decoration-copied
+  git-decoration-ignored
+`.trim().split(/\s+/)
+
+test('Orca data manifest has two app and two terminal themes without grants', () => {
+  const m = manifest()
+  assert.equal(m.manifestVersion, 2)
+  assert.equal(m.execution, 'data')
+  assert.equal(m.id, 'hermes-portal-theme')
+  assert.doesNotMatch(m.id, /^orca-/)
+  for (const key of ['publisher', 'main', 'pluginApi']) assert.ok(!(key in m), key)
+  assert.deepEqual(m.capabilities ?? [], [])
+  assert.deepEqual(m.engines, { orca: '>=1.4.246' })
+  assert.equal(m.version, '1.0.0')
+  assert.equal(m.license, 'MIT')
+  assert.deepEqual(m.author, { name: 'Gen', url: 'https://github.com/4armsxlr8' })
+  assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-portal-theme')
+  assert.equal(m.homepage, m.repository)
+  assert.deepEqual(Object.keys(m.contributes).sort(), ['terminalThemes', 'themes'])
+  for (const group of Object.values(m.contributes)) {
+    assert.deepEqual(group.map(t => t.title).sort(), names)
+    assert.equal(new Set(group.map(t => t.id)).size, 2)
+  }
+})
+
+test('The package credits the port and upstream without leaking a local identity', () => {
+  const notice = /unofficial community port.*not affiliated with or endorsed by Nous Research/is
+  for (const text of [manifest().description, read('README.md').toString(), read('LICENSE').toString()]) {
+    assert.match(text, /NousResearch\/hermes-agent/)
+    assert.match(text, notice)
+  }
+  const license = read('LICENSE').toString()
+  for (const owner of ['2025 Nous Research', '2026 Gen (4armsxlr8)']) {
+    assert.ok(license.includes('Copyright (c) ' + owner))
+  }
+  const username = basename(homedir()).toLowerCase()
+  function scan(dir) {
+    for (const item of readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })) {
+      if (['.git', '.orca', 'node_modules'].includes(item.name)) continue
+      const path = dir + item.name
+      if (item.isDirectory()) scan(path + '/')
+      else if (item.isFile()) {
+        const text = path + '\n' + read(path).toString()
+        assert.doesNotMatch(text, /\/Users\/|\/home\/|[A-Z]:\\Users\\/i)
+        if (username.length >= 8) assert.ok(!text.toLowerCase().replace(/[ ._-]/g, '').includes(username), path)
+      }
+    }
+  }
+  scan('')
+})
+
+test('Catalog PNGs have valid dimensions and fit the Orca byte limits', () => {
+  const { icon, cover } = manifest()
+  assert.ok(cover.alt.trim())
+  for (const path of [icon, cover.path]) {
+    const png = read(path)
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.equal(png.toString('ascii', 12, 16), 'IHDR')
+    const w = png.readUInt32BE(16), h = png.readUInt32BE(20)
+    if (path === icon) assert.ok(w === h && w >= 256 && png.length <= 256 * 1024)
+    else {
+      assert.deepEqual([w, h], [1600, 1000])
+      assert.ok(png.length <= 1024 * 1024)
+    }
+  }
+})
+
+function rgb(hex) {
+  assert.match(hex, /^#[\da-f]{6}([\da-f]{2})?$/i)
+  return hex.slice(1).match(/../g).map(byte => parseInt(byte, 16) / 255)
+}
+
+function luminance(color, under) {
+  const [r, g, b, a = 1] = rgb(color)
+  const base = a === 1 ? [0, 0, 0] : rgb(under)
+  const linear = [r, g, b].map((channel, i) => {
+    const v = channel * a + base[i] * (1 - a)
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+}
+
+function readable(text, surface, under, minimum = 4.5) {
+  const a = luminance(text), b = luminance(surface, under)
+  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  assert.ok(ratio >= minimum, `${text} on ${surface} has contrast ${ratio} below ${minimum}`)
+}
+
+for (const [i, mode] of variants.entries()) {
+  const expected = Object.fromEntries(fields.map((name, j) => [name, '#' + portal[mode].split(' ')[j]]))
+  function theme(group) {
+    const { path } = manifest().contributes[group].find(t => t.title === names[i])
+    assert.ok(read(path).length <= 16384)
+    const data = json(path)
+    assert.equal(data.schemaVersion, 1)
+    assert.equal(group === 'themes' ? data.base : data.mode, mode)
+    return data
+  }
+
+  test(mode + ' preserves Portal colors and covers Orca app tokens', () => {
+    const { tokens } = theme('themes')
+    for (const name of publicTokens) rgb(tokens['--' + name])
+    for (const [name, hex] of Object.entries(expected)) assert.equal(tokens['--' + name], hex, name)
+    assert.equal(tokens['--worktree-sidebar'], expected.sidebar)
+    assert.equal(tokens['--git-decoration-deleted'], expected['diff-removed'])
+  })
+
+  test(mode + ' text, selections, status, diffs and syntax meet AA contrast', () => {
+    const { tokens, tokenColors } = theme('themes')
+    const c = name => tokens['--' + name]
+    const bg = c('background'), editor = c('editor-surface')
+    for (const name of publicTokens.filter(k => k.endsWith('-foreground'))) {
+      const root = name.slice(0, -'-foreground'.length)
+      const surface = { 'theme-accent': 'text-link', 'chat-muted': 'background', 'chat-bold': 'background' }[root] ?? root
+      readable(c(name), c(surface), bg)
+    }
+    for (const surface of [bg, editor, c('card'), c('chat-code-block'), c('chat-user-message')]) {
+      for (const text of ['foreground', 'muted-foreground', 'text-link', 'chat-bold-foreground', 'chat-muted-foreground']) {
+        readable(c(text), surface)
+      }
+    }
+    readable(c('text-link'), c('chat-inline-code'), bg)
+    readable(c('worktree-sidebar-foreground'), c('worktree-sidebar-active'), c('worktree-sidebar'))
+    readable(c('foreground'), c('editor-selection'), editor)
+    readable(c('ring'), bg, undefined, 3)
+    for (const name of publicTokens.filter(k => k.startsWith('git-decoration-'))) readable(c(name), c('sidebar'))
+    for (const diff of ['diff-added', 'diff-removed']) {
+      readable(c(diff), bg)
+      for (const fill of ['background', 'emphasis', 'gutter']) {
+        readable(c('foreground'), c(diff + '-' + fill), editor)
+        readable(c(diff), c(diff + '-' + fill), c('chat-code-block'))
+      }
+    }
+    const scopes = tokenColors.flatMap(rule => rule.scope)
+    for (const scope of ['comment', 'keyword', 'string', 'constant.numeric', 'entity.name.function', 'entity.name.type', 'variable']) {
+      assert.ok(scopes.includes(scope), scope)
+    }
+    for (const { settings } of tokenColors) {
+      if (settings.foreground) {
+        readable(settings.foreground, editor)
+        readable(settings.foreground, c('chat-code-block'))
+        readable(settings.foreground, c('editor-selection'), editor)
+      }
+    }
+  })
+
+  test(mode + ' terminal has Portal colors and 16 distinct readable ANSI inks', () => {
+    const { terminal: t } = theme('terminalThemes')
+    assert.equal(t.background, expected.background)
+    assert.equal(t.foreground, expected.foreground)
+    assert.equal(t.cursor, expected.primary)
+    assert.equal(t.red, expected['diff-removed'])
+    const normal = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
+    const ansi = normal.flatMap(k => [t[k], t['bright' + k[0].toUpperCase() + k.slice(1)]])
+    for (const ink of [t.foreground, t.bold, t.cursor, ...ansi]) readable(ink, t.background)
+    assert.equal(new Set(ansi.map(color => color.toLowerCase())).size, 16)
+    readable(t.cursorAccent, t.cursor)
+    readable(t.selectionForeground, t.selectionBackground, t.background)
+  })
+}

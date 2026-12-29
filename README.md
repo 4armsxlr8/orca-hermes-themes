@@ -1,0 +1,64 @@
+# Hermes Portal Theme for Orca
+
+An unofficial community port inspired by the Hermes Portal desktop theme in [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
+
+![Dark and light workspace mockups with TypeScript and both 16-color terminal palettes](assets/cover.png)
+
+## Install
+
+Use Orca 1.4.246 or later. The plugin contains theme data only. It runs no code and requests no permissions.
+
+Once the GitHub repository is public, install it with the Orca CLI.
+
+```sh
+orca plugin install 4armsxlr8/orca-hermes-portal-theme
+```
+
+To preview a local checkout, run `orca plugin dev load . --json` in the project directory.
+
+In **Settings → Appearance**, choose the app theme for each mode. Select the matching palette in the terminal theme picker.
+
+| Mode | App and editor | Terminal |
+| --- | --- | --- |
+| Dark | [Hermes Portal Dark](themes/dark.json) | [Hermes Portal Dark](terminal/dark.json) |
+| Light | [Hermes Portal Light](themes/light.json) | [Hermes Portal Light](terminal/light.json) |
+
+## Palette
+
+| Element | Dark | Light |
+| --- | --- | --- |
+| App, editor, and terminal background | `#07071a` | `#f2f2f2` |
+| Foreground | `#f2f2f2` | `#171719` |
+| Sidebar | `#0a0a1a` | `#eeeeee` |
+| Sidebar border | `#171727` | `#d8d8d8` |
+| Card | `#131325` | `#fafafa` |
+| Popover | `#0d0d1e` | `#fafafa` |
+| Muted background | `#1c1c20` | `#e8e8e8` |
+| Muted text | `#a1a1ab` | `#62626b` |
+| Primary button, focus ring, and cursor | `#8585ff` | `#0000f2` |
+| Primary button text | `#0e0e10` | `#f2f2f2` |
+| Secondary button | `#202024` | `#e5e5e5` |
+| Secondary button text | `#f2f2f2` | `#303037` |
+| Accent fill | `#242429` | `#e8e8e8` |
+| Border | `#29292f` | `#d8d8d8` |
+| Input border | `#383840` | `#c5c5c5` |
+| Additions | `#70daaf` | `#00614e` |
+| Deletions and ANSI red | `#f0949e` | `#b3293d` |
+
+The [original Portal palette](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/apps/desktop/src/themes/portal.ts) defines the app colors. This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. The preview uses sample data. Orca's chat and sidebar settings can change the displayed colors.
+
+## Verify a checkout
+
+Run these commands in the project directory. The tests use only built-in Node.js modules.
+
+```sh
+node --test
+orca plugin validate . --json
+orca plugin inspect . --json
+```
+
+The tests check the source colors, metadata, image dimensions, and WCAG AA contrast for text pairs. They check each ANSI color against its terminal background. In Light, ANSI white and bright white use gray ink for contrast on the pale background. Programs that combine ANSI text with colored backgrounds can reduce contrast, especially on status bars.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Gen (4armsxlr8). The original Hermes Portal palette is [MIT licensed](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/LICENSE), copyright (c) 2025 Nous Research.
