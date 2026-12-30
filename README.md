@@ -64,7 +64,7 @@ Portal uses its destructive color for deleted lines and files. The syntax rules,
 
 ### Nous and Mono
 
-Nous pairs GitHub Default neutrals with blue accents. Mono uses grayscale app surfaces. Both keep the default Hermes Desktop Portal shell's blue buttons and colored code highlighting.
+Nous pairs GitHub Default neutrals with blue accents. Mono pairs grayscale backgrounds with blue controls. Both keep the default Hermes Desktop Portal shell's blue buttons and colored code highlighting.
 
 | Element | Nous Dark | Nous Light | Mono Dark | Mono Light |
 | --- | --- | --- | --- | --- |
@@ -76,12 +76,15 @@ Nous pairs GitHub Default neutrals with blue accents. Mono uses grayscale app su
 | Sidebar and tab bar | `#0c0f15` | `#fefefe` | `#0e0e0e` | `#fefefe` |
 | Selected workspace | `#282c31` | `#eaebeb` | `#2a2a2a` | `#eaeaea` |
 | Workspace outline | `#4a4f54` | `#b5b7b8` | `#4d4d4d` | `#b3b3b3` |
+| Home and active tab fill | `#090b4c` | `#e0e0fd` | `#0b0b47` | `#e0e0fd` |
 | Active tab and host badge text | `#8585ff` | `#0000f2` | `#8585ff` | `#0000f2` |
 | Sidebar primary | `#4a84fe` | `#0053fd` | `#eaeaea` | `#9a9a9a` |
 
 The sidebar and chat colors approximate the broad surfaces in macOS screenshots of Hermes Desktop with Glass. The table gives sRGB values before display color conversion. Mono keeps neutral grays even where wallpaper shows through in Desktop.
 
-Orca shares the Home tab's colors with open tabs. Both keep their gray fill and use [Desktop's blue](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/tokens/raw.css#L5-L8) for labels and icons. The Home count uses the app's foreground and background colors. Host badges have separate colors, so they use the blue text and 10% blue tint of [Desktop's count badge](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/overview-pane.css#L332-L338).
+The selected Home button and active tabs share a blue fill. It blends 25% `#0000f2` over the sidebar in dark mode and 12% in light mode. The selected chat row stays neutral. Home and active tabs use [Desktop's blue](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/tokens/raw.css#L5-L8) for labels and icons. The Home count uses the app's foreground and background colors. Host badges have separate colors, so they use the blue text and 10% blue tint of [Desktop's count badge](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/overview-pane.css#L332-L338).
+
+In both light themes, deleted file names use `#c3202b` for 4.56:1 contrast on the active tab. Orca supplies the status dots beside the right panel icons. The amber and green dots can be hard to see on the light blue fill.
 
 In Orca 1.4.326, standard dark chat mixes 5% foreground into the app base. The composer adds another 8% foreground over the chat background. That makes the composer lighter than Desktop's. Orca offers no separate theme color for this fill. Light chat and its composer use the app base. The selected bot row overlays 10% sidebar foreground, while the workspace list uses the solid selection color above.
 

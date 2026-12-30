@@ -47,7 +47,7 @@
     "--host-badge": "#0000f21a",
     "--host-badge-foreground": "#8585ff",
     "--tab-bar": "#0c0f15",
-    "--tab-active": "#282c31",
+    "--tab-active": "#090b4c",
     "--tab-active-foreground": "#8585ff",
     "--tab-inactive": "#0c0f15",
     "--tab-inactive-foreground": "#8a9095",

@@ -47,7 +47,7 @@
     "--host-badge": "#0000f21a",
     "--host-badge-foreground": "#0000f2",
     "--tab-bar": "#fefefe",
-    "--tab-active": "#eaebeb",
+    "--tab-active": "#e0e0fd",
     "--tab-active-foreground": "#0000f2",
     "--tab-inactive": "#fefefe",
     "--tab-inactive-foreground": "#6c7074",
@@ -70,7 +70,7 @@
     "--git-decoration-added": "#116329",
     "--git-decoration-untracked": "#116329",
     "--git-decoration-modified": "#953800",
-    "--git-decoration-deleted": "#cf222e",
+    "--git-decoration-deleted": "#c3202b",
     "--git-decoration-renamed": "#0550ae",
     "--git-decoration-copied": "#8250df",
     "--git-decoration-ignored": "#5e6164"

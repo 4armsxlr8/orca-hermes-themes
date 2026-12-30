@@ -295,7 +295,14 @@ for (const [title, expected] of Object.entries(desktop)) {
     assert.equal(color('host-badge-foreground'), ink)
     assert.equal(color('host-badge'), '#0000f21a')
     assert.equal(color('text-link'), ink)
+    const tint = dark ? 0.25 : 0.12
+    const blue = rgb('#0000f2')
+    const fill = rgb(color('sidebar')).map((base, i) =>
+      Math.round(255 * (base * (1 - tint) + blue[i] * tint)) / 255
+    )
+    assert.deepEqual(rgb(color('tab-active')), fill, 'Home and active tabs use the blue selection tint')
     readable(ink, color('tab-active'))
+    readable(color('git-decoration-deleted'), color('tab-active'))
     readable(ink, color('tab-inactive'))
     readable(color('background'), color('foreground'))
     for (const key of ['worktree-sidebar', 'worktree-sidebar-active', 'background', 'card', 'popover']) {
@@ -325,7 +332,6 @@ for (const [title, expected] of Object.entries(desktop)) {
     assert.equal(color('worktree-sidebar'), color('sidebar'))
     assert.equal(color('tab-bar'), color('sidebar'))
     assert.equal(color('tab-inactive'), color('sidebar'))
-    assert.equal(color('tab-active'), color('worktree-sidebar-active'))
     assert.equal(color('worktree-sidebar-border'), color('sidebar-border'))
     assert.equal(color('chat-muted-foreground'), color('muted-foreground'))
     assert.equal(color('text-link'), color('ring'))
