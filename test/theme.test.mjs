@@ -268,26 +268,26 @@ for (const mode of variants) {
 
 const desktop = {
   'Hermes Nous Dark': {
-    app: '0d1117 e6edf3 161a20 16181d 989ea4 23272d 484d53 010409 181b20 3d4146 4a84fe 161616 4a84fe',
-    terminal: '0d1015 e6edf3 484f58 ff7b72 3fb950 d29922 58a6ff bc8cff 39c5cf b1bac4 6e7681 ffa198 56d364 e3b341 79c0ff d2a8ff 56d4dd ffffff'
+    app: '060a11 e6edf3 161a20 1c2026 989ea4 23272d 484d53 0c0f15 282c31 4a4f54 4a84fe 161616 4a84fe',
+    terminal: '11151c e6edf3 484f58 ff7b72 3fb950 d29922 58a6ff bc8cff 39c5cf b1bac4 6e7681 ffa198 56d364 e3b341 79c0ff d2a8ff 56d4dd ffffff'
   },
   'Hermes Nous Light': {
-    app: 'ffffff 1f2328 f6f6f6 fdfdfd 5e6164 e9e9ea b5b6b7 f6f8fa e1e3e5 afb1b4 0053fd ffffff 0053fd',
-    terminal: 'fefefe 1f2328 24292f cf222e 116329 4d2d00 0969da 8250df 1b7c83 6e7781 57606a a40e26 1a7f37 633c01 218bff a475f9 3192aa 8c959f'
+    app: 'fdfcfc 1f2328 f6f6f6 ffffff 5e6164 e9e9ea b5b6b7 fefefe eaebeb b5b7b8 0053fd ffffff 0053fd',
+    terminal: 'fdfcfc 1f2328 24292f cf222e 116329 4d2d00 0969da 8250df 1b7c83 6e7781 57606a a40e26 1a7f37 633c01 218bff a475f9 3192aa 8c959f'
   },
   'Hermes Mono Dark': {
-    app: '0e0e0e eaeaea 171717 171718 9b9b9b 242424 4a4a4a 0a0a0a 202020 444444 eaeaea 0e0e0e 9a9a9a',
-    terminal: '0e0e0e cccccc 000000 cd3131 0dbc79 e5e510 2472c8 bc3fbc 11a8cd e5e5e5 666666 f14c4c 23d18b f5f543 3b8eea d670d6 29b8db e5e5e5'
+    app: '070707 eaeaea 171717 1d1d1d 9b9b9b 242424 4a4a4a 0e0e0e 2a2a2a 4d4d4d eaeaea 0e0e0e 9a9a9a',
+    terminal: '121212 cccccc 000000 cd3131 0dbc79 e5e510 2472c8 bc3fbc 11a8cd e5e5e5 666666 f14c4c 23d18b f5f543 3b8eea d670d6 29b8db e5e5e5'
   },
   'Hermes Mono Light': {
-    app: 'ffffff 161616 f6f6f6 fdfdfd 575757 e8e8e8 b1b1b1 f5f5f5 dfdfdf ababab 9a9a9a 161616 9a9a9a',
-    terminal: 'fefefe 333333 000000 cd3131 00bc00 949800 0451a5 bc05bc 0598bc 555555 666666 cd3131 14ce14 b5ba00 0451a5 bc05bc 0598bc a5a5a5'
+    app: 'fcfcfc 161616 f6f6f6 ffffff 575757 e8e8e8 b1b1b1 fefefe eaeaea b3b3b3 9a9a9a 161616 9a9a9a',
+    terminal: 'fcfcfc 333333 000000 cd3131 00bc00 949800 0451a5 bc05bc 0598bc 555555 666666 cd3131 14ce14 b5ba00 0451a5 bc05bc 0598bc a5a5a5'
   }
 }
 
 for (const [title, expected] of Object.entries(desktop)) {
   const dark = title.endsWith('Dark')
-  test(title + ' matches Desktop surfaces, buttons and sidebar selection', t => {
+  test(title + ' matches the calibrated surfaces and Desktop buttons', t => {
     const { tokens, tokenColors } = theme('themes', title)
     const color = key => tokens['--' + key]
     const keys = `background foreground card popover muted-foreground border input sidebar
@@ -299,13 +299,34 @@ for (const [title, expected] of Object.entries(desktop)) {
     assert.equal(color('primary-foreground'), '#f2f2f2')
     assert.equal(color('ring'), dark ? '#8585ff' : '#0000f2')
     assert.equal(color('worktree-sidebar'), color('sidebar'))
-    assert.equal(color('sidebar-border'), color('worktree-sidebar-active'))
+    assert.equal(color('tab-bar'), color('sidebar'))
+    assert.equal(color('tab-inactive'), color('sidebar'))
+    assert.equal(color('tab-active'), color('worktree-sidebar-active'))
     assert.equal(color('worktree-sidebar-border'), color('sidebar-border'))
     assert.equal(color('chat-muted-foreground'), color('muted-foreground'))
     assert.equal(color('text-link'), color('ring'))
     assert.equal(color('worktree-sidebar-foreground'), color('foreground'))
     assert.equal(color('sidebar-accent'), color('worktree-sidebar-active'))
-    assert.equal(color('editor-surface'), color('background'))
+    const { terminal } = theme('terminalThemes', title)
+    const ink = rgb(color('foreground'))
+    const canvas = rgb(color('background')).map((base, i) =>
+      Math.round(255 * (dark ? 0.95 * base + 0.05 * ink[i] : base) - 0.01)
+    )
+    assert.deepEqual(canvas, rgb(terminal.background).map(c => Math.round(255 * c)), 'chat and terminal')
+    assert.equal(color('editor-surface'), dark ? terminal.background : '#fefefe')
+    for (const [text, fill] of [
+      ['foreground', 'editor-surface'], ['muted-foreground', 'editor-surface'],
+      ['card-foreground', 'card'], ['popover-foreground', 'popover'],
+      ['chat-muted-foreground', 'chat-code-block'], ['text-link', 'editor-surface']
+    ]) readable(color(text), color(fill))
+    for (const [edge, fill] of [
+      ['border', 'card'], ['floating-border', 'popover'], ['sidebar-border', 'sidebar'],
+      ['worktree-sidebar-active-border', 'worktree-sidebar-active'], ['split-divider', 'editor-surface']
+    ]) {
+      const difference = luminance(color(edge)) - luminance(color(fill))
+      assert.ok(dark ? difference > 0 : difference < 0, edge)
+    }
+    for (const rule of tokenColors) readable(rule.settings.foreground, color('editor-surface'))
     assert.equal(tokenColors.find(rule => rule.scope.includes('keyword')).settings.foreground,
       dark ? '#ff7b72' : '#cf222e')
     for (const [text, surface] of [
@@ -319,7 +340,7 @@ for (const [title, expected] of Object.entries(desktop)) {
     }
   })
 
-  test(title + ' uses the Desktop terminal surface, cursor, selection and all ANSI slots', t => {
+  test(title + ' pairs the terminal background with Desktop cursor, selection and ANSI colors', t => {
     const { terminal } = theme('terminalThemes', title)
     const keys = `background foreground black red green yellow blue magenta cyan white
       brightBlack brightRed brightGreen brightYellow brightBlue brightMagenta brightCyan brightWhite`.split(/\s+/)
