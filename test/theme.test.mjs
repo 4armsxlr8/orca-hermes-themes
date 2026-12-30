@@ -287,6 +287,30 @@ const desktop = {
 
 for (const [title, expected] of Object.entries(desktop)) {
   const dark = title.endsWith('Dark')
+  test(title + ' uses Desktop blue for Home, active tab labels and host badges', t => {
+    const { tokens } = theme('themes', title)
+    const color = key => tokens['--' + key]
+    const ink = dark ? '#8585ff' : '#0000f2'
+    assert.equal(color('tab-active-foreground'), ink)
+    assert.equal(color('host-badge-foreground'), ink)
+    assert.equal(color('host-badge'), '#0000f21a')
+    assert.equal(color('text-link'), ink)
+    readable(ink, color('tab-active'))
+    readable(ink, color('tab-inactive'))
+    readable(color('background'), color('foreground'))
+    for (const key of ['worktree-sidebar', 'worktree-sidebar-active', 'background', 'card', 'popover']) {
+      readable(ink, color('host-badge'), color(key))
+      readable(ink, color(key))
+    }
+    const ratios = {
+      home: contrast(ink, color('tab-active')),
+      host: contrast(ink, color('host-badge'), color('worktree-sidebar')),
+      link: contrast(ink, color('background')),
+      linkButton: contrast(color('primary'), color('background'))
+    }
+    for (const [name, ratio] of Object.entries(ratios)) t.diagnostic(`${name} = ${ratio.toFixed(2)}:1`)
+  })
+
   test(title + ' matches the calibrated surfaces and Desktop buttons', t => {
     const { tokens, tokenColors } = theme('themes', title)
     const color = key => tokens['--' + key]
