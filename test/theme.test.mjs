@@ -9,7 +9,9 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url))
 const json = path => JSON.parse(read(path))
 const manifest = () => json('orca-plugin.json')
 const variants = ['dark', 'light']
-const names = ['Hermes Portal Dark', 'Hermes Portal Light']
+const names = ['Portal', 'Nous', 'Mono'].flatMap(family =>
+  ['Dark', 'Light'].map(mode => 'Hermes ' + family + ' ' + mode)
+)
 const fields = `background foreground card popover muted muted-foreground
   secondary secondary-foreground accent border input ring sidebar sidebar-border diff-removed chat-user-message`.split(/\s+/)
 const portal = {
@@ -36,18 +38,18 @@ const publicTokens = `
   git-decoration-ignored
 `.trim().split(/\s+/)
 
-test('Orca data manifest has two app and two terminal themes without grants', () => {
+test('Orca data manifest has six paired app and terminal themes without grants', () => {
   const m = manifest()
   assert.equal(m.manifestVersion, 2)
   assert.equal(m.execution, 'data')
   assert.equal(m.id, 'hermes-themes')
   assert.equal(m.name, 'Hermes Themes for Orca')
-  assert.equal(m.description, 'Unofficial community ports of Hermes Desktop themes for Orca — starting with Hermes Portal Dark and Light app and terminal palettes. Not affiliated with or endorsed by Nous Research.')
+  for (const family of ['Portal', 'Nous', 'Mono']) assert.ok(m.description.includes(family))
   assert.doesNotMatch(m.id, /^orca-/)
   for (const key of ['publisher', 'main', 'pluginApi']) assert.ok(!(key in m), key)
   assert.deepEqual(m.capabilities ?? [], [])
   assert.deepEqual(m.engines, { orca: '>=1.4.246' })
-  assert.equal(m.version, '1.0.1')
+  assert.equal(m.version, '1.1.0')
   assert.equal(m.license, 'MIT')
   assert.deepEqual(m.author, { name: 'Gen', url: 'https://github.com/4armsxlr8' })
   assert.equal(m.repository, 'https://github.com/4armsxlr8/orca-hermes-themes')
@@ -58,9 +60,10 @@ test('Orca data manifest has two app and two terminal themes without grants', ()
   assert.ok(readme.includes('orca plugin install 4armsxlr8/orca-hermes-themes'))
   assert.deepEqual(Object.keys(m.contributes).sort(), ['terminalThemes', 'themes'])
   for (const group of Object.values(m.contributes)) {
-    assert.deepEqual(group.map(t => t.title).sort(), names)
-    for (const [i, mode] of variants.entries()) {
-      assert.equal(group.find(t => t.title === names[i]).id, 'hermes-portal-' + mode)
+    assert.deepEqual(group.map(t => t.title).sort(), [...names].sort())
+    for (const { title, id, path } of group) {
+      assert.equal(id, title.toLowerCase().replaceAll(' ', '-'))
+      assert.ok(readme.includes(`[${title}](${path})`), path)
     }
   }
 })
@@ -73,7 +76,7 @@ test('The package credits the port and upstream without leaking a local identity
     assert.match(text, notice)
   }
   const license = read('LICENSE').toString()
-  for (const owner of ['2025 Nous Research', '2026 Gen (4armsxlr8)']) {
+  for (const owner of ['2025 Nous Research', '2020 Primer', '2015 - present Microsoft Corporation', '2026 Gen (4armsxlr8)']) {
     assert.ok(license.includes('Copyright (c) ' + owner))
   }
   const username = basename(homedir()).toLowerCase()
@@ -129,35 +132,45 @@ function rgb(hex) {
   return hex.slice(1).match(/../g).map(byte => parseInt(byte, 16) / 255)
 }
 
-function luminance(color, under) {
+function composite(color, under) {
   const [r, g, b, a = 1] = rgb(color)
   const base = a === 1 ? [0, 0, 0] : rgb(under)
-  const linear = [r, g, b].map((channel, i) => {
-    const v = channel * a + base[i] * (1 - a)
+  return [r, g, b].map((channel, i) => channel * a + base[i] * (1 - a))
+}
+
+function luminance(color, under) {
+  const linear = composite(color, under).map(v => {
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   })
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
 }
 
-function readable(text, surface, under, minimum = 4.5) {
+function contrast(text, surface, under) {
   const a = luminance(text), b = luminance(surface, under)
-  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+function readable(text, surface, under, minimum = 4.5) {
+  const ratio = contrast(text, surface, under)
   assert.ok(ratio >= minimum, `${text} on ${surface} has contrast ${ratio} below ${minimum}`)
 }
 
-for (const [i, mode] of variants.entries()) {
+function theme(group, title) {
+  const entry = manifest().contributes[group].find(t => t.title === title)
+  assert.ok(entry, title)
+  assert.ok(read(entry.path).length <= 16384)
+  const data = json(entry.path)
+  assert.equal(data.schemaVersion, 1)
+  assert.equal(group === 'themes' ? data.base : data.mode, title.split(' ').at(-1).toLowerCase())
+  return data
+}
+
+for (const mode of variants) {
+  const title = mode === 'dark' ? 'Hermes Portal Dark' : 'Hermes Portal Light'
   const expected = Object.fromEntries(fields.map((name, j) => [name, '#' + portal[mode].split(' ')[j]]))
-  function theme(group) {
-    const { path } = manifest().contributes[group].find(t => t.title === names[i])
-    assert.ok(read(path).length <= 16384)
-    const data = json(path)
-    assert.equal(data.schemaVersion, 1)
-    assert.equal(group === 'themes' ? data.base : data.mode, mode)
-    return data
-  }
 
   test(mode + ' preserves Portal colors and covers Orca app tokens', () => {
-    const { tokens } = theme('themes')
+    const { tokens } = theme('themes', title)
     for (const name of publicTokens) rgb(tokens['--' + name])
     for (const [name, hex] of Object.entries(expected)) assert.equal(tokens['--' + name], hex, name)
     assert.equal(tokens['--worktree-sidebar'], expected.sidebar)
@@ -166,7 +179,7 @@ for (const [i, mode] of variants.entries()) {
 
   if (mode === 'dark') {
     test('dark surfaces step up from sidebar to stage, card and floating menu', () => {
-      const { tokens } = theme('themes')
+      const { tokens } = theme('themes', title)
       const surfaces = ['--sidebar', '--background', '--card', '--popover']
       for (const [i, name] of surfaces.slice(1).entries()) {
         assert.ok(luminance(tokens[name]) > luminance(tokens[surfaces[i]]), name)
@@ -182,7 +195,7 @@ for (const [i, mode] of variants.entries()) {
   }
 
   test(mode + ' uses cobalt buttons with white labels and readable brand ink', () => {
-    const { tokens } = theme('themes')
+    const { tokens } = theme('themes', title)
     const fills = ['--primary', '--sidebar-primary']
     const ink = ['--text-link', '--ring', '--sidebar-ring', '--worktree-sidebar-ring', '--chat-inline-code-foreground']
     if (mode === 'dark') {
@@ -200,7 +213,7 @@ for (const [i, mode] of variants.entries()) {
   })
 
   test(mode + ' text, selections, status, diffs and syntax meet AA contrast', () => {
-    const { tokens, tokenColors } = theme('themes')
+    const { tokens, tokenColors } = theme('themes', title)
     const c = name => tokens['--' + name]
     const bg = c('background'), editor = c('editor-surface')
     for (const name of publicTokens.filter(k => k.endsWith('-foreground'))) {
@@ -239,7 +252,7 @@ for (const [i, mode] of variants.entries()) {
   })
 
   test(mode + ' terminal has Portal colors and 16 distinct readable ANSI inks', () => {
-    const { terminal: t } = theme('terminalThemes')
+    const { terminal: t } = theme('terminalThemes', title)
     assert.equal(t.background, expected.background)
     assert.equal(t.foreground, expected.foreground)
     assert.equal(t.cursor, expected.ring)
@@ -250,5 +263,77 @@ for (const [i, mode] of variants.entries()) {
     assert.equal(new Set(ansi.map(color => color.toLowerCase())).size, 16)
     readable(t.cursorAccent, t.cursor)
     readable(t.selectionForeground, t.selectionBackground, t.background)
+  })
+}
+
+const desktop = {
+  'Hermes Nous Dark': {
+    app: '0d1117 e6edf3 161a20 16181d 989ea4 23272d 484d53 010409 181b20 3d4146 4a84fe 161616 4a84fe',
+    terminal: '0d1015 e6edf3 484f58 ff7b72 3fb950 d29922 58a6ff bc8cff 39c5cf b1bac4 6e7681 ffa198 56d364 e3b341 79c0ff d2a8ff 56d4dd ffffff'
+  },
+  'Hermes Nous Light': {
+    app: 'ffffff 1f2328 f6f6f6 fdfdfd 5e6164 e9e9ea b5b6b7 f6f8fa e1e3e5 afb1b4 0053fd ffffff 0053fd',
+    terminal: 'fefefe 1f2328 24292f cf222e 116329 4d2d00 0969da 8250df 1b7c83 6e7781 57606a a40e26 1a7f37 633c01 218bff a475f9 3192aa 8c959f'
+  },
+  'Hermes Mono Dark': {
+    app: '0e0e0e eaeaea 171717 171718 9b9b9b 242424 4a4a4a 0a0a0a 202020 444444 eaeaea 0e0e0e 9a9a9a',
+    terminal: '0e0e0e cccccc 000000 cd3131 0dbc79 e5e510 2472c8 bc3fbc 11a8cd e5e5e5 666666 f14c4c 23d18b f5f543 3b8eea d670d6 29b8db e5e5e5'
+  },
+  'Hermes Mono Light': {
+    app: 'ffffff 161616 f6f6f6 fdfdfd 575757 e8e8e8 b1b1b1 f5f5f5 dfdfdf ababab 9a9a9a 161616 9a9a9a',
+    terminal: 'fefefe 333333 000000 cd3131 00bc00 949800 0451a5 bc05bc 0598bc 555555 666666 cd3131 14ce14 b5ba00 0451a5 bc05bc 0598bc a5a5a5'
+  }
+}
+
+for (const [title, expected] of Object.entries(desktop)) {
+  const dark = title.endsWith('Dark')
+  test(title + ' matches Desktop surfaces, buttons and sidebar selection', t => {
+    const { tokens, tokenColors } = theme('themes', title)
+    const color = key => tokens['--' + key]
+    const keys = `background foreground card popover muted-foreground border input sidebar
+      worktree-sidebar-active worktree-sidebar-active-border sidebar-primary
+      sidebar-primary-foreground sidebar-ring`.split(/\s+/)
+    const values = expected.app.split(' ')
+    for (const [i, key] of keys.entries()) assert.equal(color(key), '#' + values[i], key)
+    assert.equal(color('primary'), '#0000f2')
+    assert.equal(color('primary-foreground'), '#f2f2f2')
+    assert.equal(color('ring'), dark ? '#8585ff' : '#0000f2')
+    assert.equal(color('worktree-sidebar'), color('sidebar'))
+    assert.equal(color('sidebar-border'), color('worktree-sidebar-active'))
+    assert.equal(color('worktree-sidebar-border'), color('sidebar-border'))
+    assert.equal(color('chat-muted-foreground'), color('muted-foreground'))
+    assert.equal(color('text-link'), color('ring'))
+    assert.equal(color('worktree-sidebar-foreground'), color('foreground'))
+    assert.equal(color('sidebar-accent'), color('worktree-sidebar-active'))
+    assert.equal(color('editor-surface'), color('background'))
+    assert.equal(tokenColors.find(rule => rule.scope.includes('keyword')).settings.foreground,
+      dark ? '#ff7b72' : '#cf222e')
+    for (const [text, surface] of [
+      ['foreground', 'background'], ['primary-foreground', 'primary'],
+      ['worktree-sidebar-foreground', 'worktree-sidebar-active'], ['muted-foreground', 'background'],
+      ['sidebar-primary-foreground', 'sidebar-primary'], ['tab-inactive-foreground', 'tab-inactive']
+    ]) {
+      const ratio = contrast(color(text), color(surface))
+      t.diagnostic(`${text} on ${surface} = ${ratio.toFixed(2)}:1`)
+      assert.ok(ratio >= 4.5, text)
+    }
+  })
+
+  test(title + ' uses the Desktop terminal surface, cursor, selection and all ANSI slots', t => {
+    const { terminal } = theme('terminalThemes', title)
+    const keys = `background foreground black red green yellow blue magenta cyan white
+      brightBlack brightRed brightGreen brightYellow brightBlue brightMagenta brightCyan brightWhite`.split(/\s+/)
+    const values = expected.terminal.split(' ')
+    for (const [i, key] of keys.entries()) assert.equal(terminal[key], '#' + values[i], key)
+    assert.equal(terminal.cursor, dark ? '#cccccc' : '#333333')
+    assert.equal(terminal.cursorAccent, terminal.background)
+    const selection = composite(dark ? '#264f7866' : '#add6ff80', terminal.background)
+    assert.deepEqual(rgb(terminal.selectionBackground), selection.map(v => Math.round(v * 255) / 255))
+    readable(terminal.foreground, terminal.background)
+    readable(terminal.foreground, terminal.selectionBackground)
+    for (const key of keys.slice(2)) {
+      const ratio = contrast(terminal[key], terminal.background)
+      if (ratio < 4.5) t.diagnostic(`Original ANSI ${key} = ${ratio.toFixed(2)}:1 before terminal correction`)
+    }
   })
 }

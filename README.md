@@ -1,6 +1,6 @@
 # Hermes Themes for Orca
 
-[Hermes Themes for Orca](https://github.com/4armsxlr8/orca-hermes-themes) v1.0.1 includes **Hermes Portal Dark** and **Hermes Portal Light** for the app and terminal. More Hermes Desktop themes are planned for future releases.
+[Hermes Themes for Orca](https://github.com/4armsxlr8/orca-hermes-themes) v1.1.0 includes **Portal**, **Nous**, and **Mono**. Each comes in Dark and Light with a matching terminal palette.
 
 These are unofficial community ports of themes from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent). This project is not affiliated with or endorsed by Nous Research.
 
@@ -24,8 +24,14 @@ In **Settings → Appearance**, choose the app theme for each mode. Select the m
 | --- | --- | --- |
 | Dark | [Hermes Portal Dark](themes/dark.json) | [Hermes Portal Dark](terminal/dark.json) |
 | Light | [Hermes Portal Light](themes/light.json) | [Hermes Portal Light](terminal/light.json) |
+| Dark | [Hermes Nous Dark](themes/nous-dark.json) | [Hermes Nous Dark](terminal/nous-dark.json) |
+| Light | [Hermes Nous Light](themes/nous-light.json) | [Hermes Nous Light](terminal/nous-light.json) |
+| Dark | [Hermes Mono Dark](themes/mono-dark.json) | [Hermes Mono Dark](terminal/mono-dark.json) |
+| Light | [Hermes Mono Light](themes/mono-light.json) | [Hermes Mono Light](terminal/mono-light.json) |
 
 ## Palette
+
+### Portal
 
 | Element | Dark | Light |
 | --- | --- | --- |
@@ -54,7 +60,30 @@ Dark approximates the Wing artwork and translucent panels with solid colors. The
 
 In Orca 1.4.326, [primary buttons](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/button.tsx) use 90% opacity on hover. Some link buttons share the primary fill color and can be hard to read on dark backgrounds. Notice buttons can use the link color as their fill. [Switches](https://github.com/stablyai/orca/blob/v1.4.326/src/renderer/src/components/ui/switch.tsx) use the foreground color when on. The theme cannot set these colors independently.
 
-This port uses Portal's destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. Orca's chat and sidebar settings can change the displayed colors.
+Portal uses its destructive color for deleted lines and files. The syntax rules, diff backgrounds, and ANSI palettes are specific to this port. Orca's chat and sidebar settings can change the displayed colors.
+
+### Nous and Mono
+
+Nous pairs GitHub Default neutrals with blue accents. Mono uses grayscale app surfaces. Both keep the default Hermes Desktop Portal shell's blue buttons and colored code highlighting.
+
+| Element | Nous Dark | Nous Light | Mono Dark | Mono Light |
+| --- | --- | --- | --- | --- |
+| App and editor | `#0d1117` | `#ffffff` | `#0e0e0e` | `#ffffff` |
+| Body text | `#e6edf3` | `#1f2328` | `#eaeaea` | `#161616` |
+| Muted text | `#989ea4` | `#5e6164` | `#9b9b9b` | `#575757` |
+| Sidebar | `#010409` | `#f6f8fa` | `#0a0a0a` | `#f5f5f5` |
+| Selected row | `#181b20` | `#e1e3e5` | `#202020` | `#dfdfdf` |
+| Selected row outline | `#3d4146` | `#afb1b4` | `#444444` | `#ababab` |
+| Sidebar primary | `#4a84fe` | `#0053fd` | `#eaeaea` | `#9a9a9a` |
+| Terminal | `#0d1015` | `#fefefe` | `#0e0e0e` | `#fefefe` |
+
+The [Desktop presets](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/themes/presets.ts) read the [shared palettes](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/shared/src/theme-presets.ts). Nous supplies both modes. Mono supplies only dark colors. Desktop's [`synthLightColors`](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/themes/context.tsx#L234-L268) builds Mono Light from its `#9a9a9a` ring.
+
+The default [Portal shell](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/tokens/color.css#L505-L530) paints custom skins over their own backgrounds. [Page and dialog buttons](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/portal-layout.css#L103-L111) and [Send](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/portal-composer.css#L1258-L1259) use `#0000f2` with `#f2f2f2` text in all four variants. Orca shares one primary color across these controls. The sidebar primary keeps the skin's own color. The [selected row](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/redesign/tokens/sidebar.css#L303-L317) blends 10% foreground over the sidebar. Its inset outline adds 18% foreground in dark mode or 26% in light mode.
+
+The [terminal defaults](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/right-sidebar/terminal/selection.ts#L8-L83) come from VS Code. Nous replaces the foreground and all 16 ANSI colors. Mono keeps the defaults. [Desktop](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/right-sidebar/terminal/use-terminal-session.ts#L73-L77) paints the background and cursor interior with the [live terminal surface](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/styles.css#L698-L705). This port uses the macOS Glass default. With Glass off, Desktop uses the app background. Orca needs opaque terminal colors, so the port blends Desktop's translucent selection over the terminal background once. A selection over colored cells can look different.
+
+Orca cannot reproduce native Glass, per-control overrides, or live accent changes. The port flattens translucent colors over their usual surfaces. It maps [Desktop's editor colors](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/components/chat/code-editor-theme.ts) to Orca syntax scopes. Token boundaries and diff shading can differ.
 
 ## Verify a checkout
 
@@ -66,8 +95,21 @@ orca plugin validate . --json
 orca plugin inspect . --json
 ```
 
-The tests check the source colors, metadata, image dimensions, and WCAG AA contrast for text pairs. They check each ANSI color against its terminal background. In Light, ANSI white and bright white use gray ink for contrast on the pale background. Programs that combine ANSI text with colored backgrounds can reduce contrast, especially on status bars.
+The tests check the theme names, IDs, source colors, artwork, and contrast. They report [WCAG contrast ratios](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) for the four new themes. Normal text needs at least 4.5:1.
+
+| Theme | Body | Primary button | Selected row | Muted text |
+| --- | ---: | ---: | ---: | ---: |
+| Nous Dark | 16.02 | 8.22 | 14.61 | 6.99 |
+| Nous Light | 15.80 | 8.22 | 12.28 | 6.23 |
+| Mono Dark | 16.05 | 8.22 | 13.54 | 6.95 |
+| Mono Light | 18.10 | 8.22 | 13.58 | 7.23 |
+
+The table uses the app background for body and muted text, and the current workspace row for selected text. Desktop's [faint timestamps](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/chat/sidebar/portal/portal-sidebar.css#L1025-L1036) use 64% foreground in light mode. On the selected Nous Light row that gives 4.35:1. Orca has no separate timestamp token for the selected row.
+
+Some Orca link buttons use the primary fill as text. That gives 2.06:1 on Nous Dark and 2.10:1 on Mono Dark. Mono Light's sidebar ring measures 2.58:1 against the sidebar, below 3:1 for controls.
+
+Desktop requests [4.5:1 minimum terminal contrast](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/apps/desktop/src/app/right-sidebar/terminal/use-terminal-session.ts#L321-L326) at render time. Orca themes cannot set that option. The tests list the original ANSI colors below 4.5:1 before correction. Portal keeps its existing contrast-adjusted ANSI palettes.
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Gen (4armsxlr8). The original Hermes Portal palette is [MIT licensed](https://github.com/NousResearch/hermes-agent/blob/b0f071ddd9998a78116cf9cadaceb3826ee70388/LICENSE), copyright (c) 2025 Nous Research.
+[MIT](LICENSE). Copyright (c) 2026 Gen (4armsxlr8). The upstream sources use the MIT license. See [Hermes Agent](https://github.com/NousResearch/hermes-agent/blob/b3705a3a90b69870541f53f72edf1ea33b5233d6/LICENSE), [GitHub VS Code Theme](https://github.com/primer/github-vscode-theme/blob/1e960fb071d57598692ffa72dad62edceb18b229/LICENSE), and [VS Code](https://github.com/microsoft/vscode/blob/dfb3aff1de5fda21ab77c9fd965aa7011b233c26/LICENSE.txt).

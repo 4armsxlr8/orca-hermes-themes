@@ -3,9 +3,9 @@
   "execution": "data",
   "id": "hermes-themes",
   "name": "Hermes Themes for Orca",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "engines": { "orca": ">=1.4.246" },
-  "description": "Unofficial community ports of Hermes Desktop themes for Orca — starting with Hermes Portal Dark and Light app and terminal palettes. Not affiliated with or endorsed by Nous Research.",
+  "description": "Unofficial community ports of Portal, Nous, and Mono from Hermes Desktop for Orca. Each has dark and light app and terminal palettes. Not affiliated with or endorsed by Nous Research.",
   "license": "MIT",
   "author": { "name": "Gen", "url": "https://github.com/4armsxlr8" },
   "repository": "https://github.com/4armsxlr8/orca-hermes-themes",
@@ -18,11 +18,19 @@
   "contributes": {
     "themes": [
       { "id": "hermes-portal-dark", "title": "Hermes Portal Dark", "path": "themes/dark.json" },
-      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "themes/light.json" }
+      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "themes/light.json" },
+      { "id": "hermes-nous-dark", "title": "Hermes Nous Dark", "path": "themes/nous-dark.json" },
+      { "id": "hermes-nous-light", "title": "Hermes Nous Light", "path": "themes/nous-light.json" },
+      { "id": "hermes-mono-dark", "title": "Hermes Mono Dark", "path": "themes/mono-dark.json" },
+      { "id": "hermes-mono-light", "title": "Hermes Mono Light", "path": "themes/mono-light.json" }
     ],
     "terminalThemes": [
       { "id": "hermes-portal-dark", "title": "Hermes Portal Dark", "path": "terminal/dark.json" },
-      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "terminal/light.json" }
+      { "id": "hermes-portal-light", "title": "Hermes Portal Light", "path": "terminal/light.json" },
+      { "id": "hermes-nous-dark", "title": "Hermes Nous Dark", "path": "terminal/nous-dark.json" },
+      { "id": "hermes-nous-light", "title": "Hermes Nous Light", "path": "terminal/nous-light.json" },
+      { "id": "hermes-mono-dark", "title": "Hermes Mono Dark", "path": "terminal/mono-dark.json" },
+      { "id": "hermes-mono-light", "title": "Hermes Mono Light", "path": "terminal/mono-light.json" }
     ]
   }
 }
